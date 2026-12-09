@@ -1,7 +1,5 @@
 <script setup lang='ts'>
-import { useElementSize } from '@vueuse/core'
 import localforage from 'localforage'
-import Sparticles from 'sparticles'
 import { onMounted, onUnmounted, ref } from 'vue'
 
 const props = defineProps({
@@ -18,23 +16,6 @@ const imageDbStore = localforage.createInstance({
     name: 'imgStore',
 })
 const imgUrl = ref('')
-const starRef = ref()
-
-const { width, height } = useElementSize(starRef)
-const options = ref({ shape: 'star', parallax: 1.2, rotate: true, twinkle: true, speed: 10, count: 200 })
-function addSparticles(node: any, width: number, height: number) {
-    const sparticleInstance = new Sparticles(node, options.value, width, height)
-    return sparticleInstance
-}
-// 页面大小改变时
-function listenWindowSize() {
-    window.addEventListener('resize', () => {
-        if (width.value && height.value) {
-            addSparticles(starRef.value, width.value, height.value)
-        }
-    })
-}
-
 async function getImageStoreItem(item: any): Promise<string> {
     let image = ''
     if (item.url === 'Storage') {
@@ -52,11 +33,11 @@ onMounted(() => {
     getImageStoreItem(props.homeBackground).then((image) => {
         imgUrl.value = image
     })
-    addSparticles(starRef.value, width.value, height.value)
-    listenWindowSize()
 })
 onUnmounted(() => {
-    window.removeEventListener('resize', listenWindowSize)
+    if (imgUrl.value.startsWith('blob:')) {
+        URL.revokeObjectURL(imgUrl.value)
+    }
 })
 </script>
 
@@ -64,9 +45,25 @@ onUnmounted(() => {
   <div v-if="homeBackground.url" class="home-background w-screen h-screen overflow-hidden">
     <img :src="imgUrl" class="w-full h-full object-cover" alt="">
   </div>
-  <div v-else ref="starRef" class="w-screen h-screen overflow-hidden" />
+  <div v-else class="stage-backdrop" aria-hidden="true" />
 </template>
 
-<style lang='scss' scoped>
+<style scoped>
+.stage-backdrop {
+  width: 100%;
+  height: 100dvh;
+  background:
+    radial-gradient(ellipse at 50% 108%, #f4d3923d, transparent 43%),
+    radial-gradient(ellipse at 50% 45%, #175357, transparent 63%),
+    linear-gradient(155deg, #101a29 5%, #0a2630 53%, #080f18 100%);
+}
 
+.stage-backdrop::before {
+  content: '';
+  position: absolute;
+  inset: clamp(.75rem, 2vw, 2rem);
+  border: 1px solid #f4d39238;
+  border-radius: .75rem;
+  pointer-events: none;
+}
 </style>
