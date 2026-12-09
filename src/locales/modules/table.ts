@@ -24,7 +24,7 @@ export const tableEn = {
     numberParticipants: 'NumberParticipants',
     isDone: 'is Done',
     image: 'Image',
-    onceNumber: 'Once Number',
+    onceNumber: 'Prize groups',
     time: 'Time',
     // view setting
     title: 'Main Title',
@@ -77,7 +77,7 @@ export const tableZhCn = {
     numberParticipants: '抽奖人数',
     isDone: '已抽取',
     image: '图片',
-    onceNumber: '单次抽取个数',
+    onceNumber: '名额分组',
     time: '时间',
     // view setting
     title: '主标题',

@@ -70,8 +70,7 @@ export function useViewModel() {
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
     const luckyCardList = ref<number[]>([])
-    const luckyCount = ref(10)
-    const personPool = ref<IPersonConfig[]>([])
+    const luckyCount = ref(0)
     const intervalTimer = ref<any>(null)
     const isInitialDone = ref<boolean>(false)
     const animationFrameId = ref<any>(null)
@@ -497,7 +496,7 @@ export function useViewModel() {
             return
         }
         // 验证是否已抽完全部奖项
-        if (!currentPrize.value || currentPrize.value.isUsed) {
+        if (!currentPrize.value || currentPrize.value.isUsed || currentPrize.value.isUsedCount >= currentPrize.value.count) {
             toast.open({
                 message: i18n.global.t('error.personIsAllDone'),
                 type: 'warning',
@@ -507,10 +506,8 @@ export function useViewModel() {
 
             return
         }
-        // personPool.value = currentPrize.value.isAll ? notThisPrizePersonList.value : notPersonList.value
-        personPool.value = currentPrize.value.isAll ? [...notThisPrizePersonList.value] : [...notPersonList.value]
-        // 验证抽奖人数是否还够
-        if (personPool.value.length < currentPrize.value.count - currentPrize.value.isUsedCount) {
+        const personPool = currentPrize.value.isAll ? notThisPrizePersonList.value : notPersonList.value
+        if (personPool.length < SINGLE_TIME_MAX_PERSON_COUNT) {
             toast.open({
                 message: i18n.global.t('error.personNotEnough'),
                 type: 'warning',
@@ -543,33 +540,11 @@ export function useViewModel() {
             await enterLottery(250)
         }
 
-        // 默认置为单次抽奖最大个数
         luckyCount.value = SINGLE_TIME_MAX_PERSON_COUNT
-        // 还剩多少人未抽
-        let leftover = currentPrize.value.count - currentPrize.value.isUsedCount
-        const customCount = currentPrize.value.separateCount
-        if (customCount && customCount.enable && customCount.countList.length > 0) {
-            for (let i = 0; i < customCount.countList.length; i++) {
-                if (customCount.countList[i].isUsedCount < customCount.countList[i].count) {
-                    // 根据自定义人数来抽取
-                    leftover = customCount.countList[i].count - customCount.countList[i].isUsedCount
-                    break
-                }
-            }
-        }
-        luckyCount.value = leftover < luckyCount.value ? leftover : luckyCount.value
-        // 重构抽奖函数
-        luckyTargets.value = getRandomElements(personPool.value, luckyCount.value)
-        luckyTargets.value.forEach((item) => {
-            const index = personPool.value.findIndex(person => person.id === item.id)
-            if (index > -1) {
-                personPool.value.splice(index, 1)
-            }
-        })
+        luckyTargets.value = getRandomElements(personPool, luckyCount.value)
 
         toast.open({
-            // message: `现在抽取${currentPrize.value.name} ${leftover}人`,
-            message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover }),
+            message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover: luckyCount.value }),
             type: 'default',
             position: 'top-right',
             duration: 8000,
@@ -708,7 +683,7 @@ export function useViewModel() {
      * @description: 继续,意味着这抽奖作数，计入数据库
      */
     async function continueLottery() {
-        if (!canOperate.value) {
+        if (!canOperate.value || currentStatus.value !== LotteryStatus.end || !luckyCount.value) {
             return
         }
         const customCount = currentPrize.value.separateCount
