@@ -1,5 +1,5 @@
 import type { Material, Object3D } from 'three'
-import type { TargetType } from './type'
+import type { DrawCountdown, TargetType } from './type'
 import type { IPersonConfig } from '@/types/storeType'
 import * as TWEEN from '@tweenjs/tween.js'
 import { storeToRefs } from 'pinia'
@@ -65,7 +65,7 @@ export function useViewModel() {
     }
     // 页面数据初始值
     const currentStatus = ref<LotteryStatus>(LotteryStatus.init) // 0为初始状态， 1为抽奖准备状态，2为抽奖中状态，3为抽奖结束状态
-    const countdown = ref<number | null>(null)
+    const countdown = ref<DrawCountdown | null>(null)
     let countdownTimer: ReturnType<typeof setTimeout> | undefined
     const tableData = ref<any[]>([])
     const luckyTargets = ref<any[]>([])
@@ -534,7 +534,7 @@ export function useViewModel() {
                     stopLottery()
                     return
                 }
-                countdown.value = Math.ceil(remaining / 1000)
+                countdown.value = { remaining: Math.ceil(remaining / 1000), total: seconds }
                 countdownTimer = setTimeout(tick, remaining % 1000 || 1000)
             }
             tick()

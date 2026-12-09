@@ -10,3 +10,8 @@ export interface TargetType {
     table: any[]
     sphere: any[]
 }
+
+export interface DrawCountdown {
+    remaining: number
+    total: number
+}
