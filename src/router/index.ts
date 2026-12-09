@@ -1,6 +1,5 @@
 import { createRouter, createWebHashHistory, createWebHistory } from 'vue-router'
 import Layout from '@/layout/index.vue'
-import i18n from '@/locales/i18n'
 import Home from '@/views/Home/index.vue'
 
 export const configRoutes = {
@@ -17,7 +16,7 @@ export const configRoutes = {
             name: 'PersonConfig',
             component: () => import('@/views/Config/Person/index.vue'),
             meta: {
-                title: i18n.global.t('sidebar.personConfiguration'),
+                title: 'sidebar.personConfiguration',
                 icon: 'person',
             },
             children: [
@@ -30,7 +29,7 @@ export const configRoutes = {
                     name: 'AllPersonConfig',
                     component: () => import('@/views/Config/Person/PersonAll/index.vue'),
                     meta: {
-                        title: i18n.global.t('sidebar.personList'),
+                        title: 'sidebar.personList',
                         icon: 'all',
                     },
                 },
@@ -39,7 +38,7 @@ export const configRoutes = {
                     name: 'AlreadyPerson',
                     component: () => import('@/views/Config/Person/PersonAlready/index.vue'),
                     meta: {
-                        title: i18n.global.t('sidebar.winnerList'),
+                        title: 'sidebar.winnerList',
                         icon: 'already',
                     },
                 },
@@ -59,7 +58,7 @@ export const configRoutes = {
             name: 'PrizeConfig',
             component: () => import('@/views/Config/Prize/PrizeConfig.vue'),
             meta: {
-                title: i18n.global.t('sidebar.prizeConfiguration'),
+                title: 'sidebar.prizeConfiguration',
                 icon: 'prize',
             },
         },
@@ -68,7 +67,7 @@ export const configRoutes = {
             name: 'GlobalConfig',
             redirect: '/log-lottery/config/global/all',
             meta: {
-                title: i18n.global.t('sidebar.globalSetting'),
+                title: 'sidebar.globalSetting',
                 icon: 'global',
             },
             children: [
@@ -77,7 +76,7 @@ export const configRoutes = {
                     name: 'FaceConfig',
                     component: () => import('@/views/Config/Global/FaceConfig/index.vue'),
                     meta: {
-                        title: i18n.global.t('sidebar.viewSetting'),
+                        title: 'sidebar.viewSetting',
                         icon: 'face',
                     },
                 },
@@ -86,7 +85,7 @@ export const configRoutes = {
                     name: 'ImageConfig',
                     component: () => import('@/views/Config/Global/ImageConfig/index.vue'),
                     meta: {
-                        title: i18n.global.t('sidebar.imagesManagement'),
+                        title: 'sidebar.imagesManagement',
                         icon: 'image',
                     },
                 },
@@ -95,7 +94,7 @@ export const configRoutes = {
                     name: 'MusicConfig',
                     component: () => import('@/views/Config/Global/MusicConfig/index.vue'),
                     meta: {
-                        title: i18n.global.t('sidebar.musicManagement'),
+                        title: 'sidebar.musicManagement',
                         icon: 'music',
                     },
                 },
@@ -107,7 +106,7 @@ export const configRoutes = {
             component: () => import('@/views/Config/Server/index.vue'),
             meta: {
                 hidden: import.meta.env.VITE_ENABLE_WEBSOCKET !== 'true',
-                title: i18n.global.t('sidebar.server'),
+                title: 'sidebar.server',
                 icon: 'server',
             },
         },
@@ -116,7 +115,7 @@ export const configRoutes = {
             name: 'Readme',
             component: () => import('@/views/Config/Readme/index.vue'),
             meta: {
-                title: i18n.global.t('sidebar.operatingInstructions'),
+                title: 'sidebar.operatingInstructions',
                 icon: 'readme',
             },
         },

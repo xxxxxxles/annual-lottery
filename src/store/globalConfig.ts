@@ -1,6 +1,6 @@
 import type { IImage, IMusic } from '@/types/storeType'
 import { defineStore } from 'pinia'
-import i18n, { browserLanguage } from '@/locales/i18n'
+import i18n, { defaultLanguage, languagePreferenceKey } from '@/locales/i18n'
 import { defaultImageList, defaultMusicList, defaultPatternList } from './data'
 // import { IPrizeConfig } from '@/types/storeType';
 export const useGlobalConfig = defineStore('global', {
@@ -11,7 +11,6 @@ export const useGlobalConfig = defineStore('global', {
                 isSHowPrizeList: true,
                 isShowAvatar: false,
                 topTitle: i18n.global.t('data.defaultTitle'),
-                language: browserLanguage,
                 definiteTime: 5 as number | null,
                 winMusic: false,
                 theme: {
@@ -46,7 +45,10 @@ export const useGlobalConfig = defineStore('global', {
         },
         // 获取标题
         getTopTitle(state) {
-            return state.globalConfig.topTitle
+            const title = state.globalConfig.topTitle
+            return title === 'Annual Celebration Draw' || title === '年会幸运之夜'
+                ? i18n.global.t('data.defaultTitle')
+                : title
         },
         // 获取行数
         getRowCount(state) {
@@ -104,8 +106,8 @@ export const useGlobalConfig = defineStore('global', {
             return state.globalConfig.isSHowPrizeList
         },
         // 获取当前语言
-        getLanguage(state) {
-            return state.globalConfig.language
+        getLanguage() {
+            return i18n.global.locale.value
         },
         // 获取背景图片设置
         getBackground(state) {
@@ -253,8 +255,9 @@ export const useGlobalConfig = defineStore('global', {
         },
         // 设置
         setLanguage(language: string) {
-            this.globalConfig.language = language
-            i18n.global.locale.value = language
+            const selectedLanguage = language === 'en' ? 'en' : defaultLanguage
+            localStorage.setItem(languagePreferenceKey, selectedLanguage)
+            i18n.global.locale.value = selectedLanguage
         },
         // 设置背景图片
         setBackground(background: any) {
@@ -286,13 +289,13 @@ export const useGlobalConfig = defineStore('global', {
         },
         // 重置所有配置
         reset() {
+            this.setLanguage(defaultLanguage)
             this.globalConfig = {
                 rowCount: 17,
                 winMusic: false,
                 isSHowPrizeList: true,
                 isShowAvatar: false,
                 topTitle: i18n.global.t('data.defaultTitle'),
-                language: browserLanguage,
                 definiteTime: 5,
                 theme: {
                     name: 'dracula',

@@ -1,4 +1,5 @@
 // i18n配置
+import { watchEffect } from 'vue'
 import { createI18n } from 'vue-i18n'
 import en from './en'
 import zhCn from './zhCn'
@@ -17,16 +18,21 @@ export const languageList = [
         flag: 'en-us',
     },
 ]
-export const browserLanguage = navigator.language.toLowerCase().includes('zh') ? 'zhCn' : 'en'
-const globalConfig = JSON.parse(localStorage.getItem('globalConfig') || '{}').globalConfig || {}
-// 创建i18n
+export const defaultLanguage: Language = 'zhCn'
+export const languagePreferenceKey = 'annualLottery.language'
+const savedLanguage = localStorage.getItem(languagePreferenceKey)
+
 const i18n = createI18n({
-    locale: globalConfig.language || browserLanguage,
+    locale: savedLanguage === 'en' ? 'en' : defaultLanguage,
     legacy: false,
     messages: {
         zhCn,
         en,
     },
+})
+
+watchEffect(() => {
+    document.documentElement.lang = i18n.global.locale.value === 'en' ? 'en' : 'zh-CN'
 })
 
 export default i18n

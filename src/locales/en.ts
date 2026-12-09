@@ -1,4 +1,4 @@
-import { button, data, dialog, error, footer, placeHolder, sidebar, table, tooltip, viewTitle } from './modules'
+import { button, data, dialog, error, placeHolder, sidebar, table, tooltip, viewTitle } from './modules'
 
 export default {
     button: button.en,
@@ -10,5 +10,4 @@ export default {
     error: error.en,
     placeHolder: placeHolder.en,
     data: data.en,
-    footer: footer.en,
 }
