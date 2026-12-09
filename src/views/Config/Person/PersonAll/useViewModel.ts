@@ -2,7 +2,7 @@ import type { Ref } from 'vue'
 import type { IPersonConfig } from '@/types/storeType'
 import { storeToRefs } from 'pinia'
 import { v4 as uuidv4 } from 'uuid'
-import { inject, ref, toRaw } from 'vue'
+import { inject, onUnmounted, ref, toRaw } from 'vue'
 import { useI18n } from 'vue-i18n'
 import { useToast } from 'vue-toast-notification'
 import * as XLSX from 'xlsx'
@@ -10,17 +10,16 @@ import { loadingKey } from '@/components/Loading'
 import i18n from '@/locales/i18n'
 import useStore from '@/store'
 import { addOtherInfo } from '@/utils'
-import { readFileBinary, readLocalFileAsArraybuffer } from '@/utils/file'
 import { tableColumns } from './columns'
 import ImportExcelWorker from './importExcel.worker?worker'
+import { personColumns } from './personSpreadsheet'
 
 type IBasePersonConfig = Pick<IPersonConfig, 'uid' | 'name' | 'department' | 'identity' | 'avatar'>
 
 export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<HTMLInputElement> }) {
     const { t } = useI18n()
-    const baseUrl = import.meta.env.BASE_URL.replace('./', '/')
     const toast = useToast()
-    const worker: Worker | null = new ImportExcelWorker()
+    const worker = new ImportExcelWorker()
     const loading = inject(loadingKey)
     const personConfig = useStore().personConfig
     const { getAllPersonList: allPersonList, getAlreadyPersonList: alreadyPersonList } = storeToRefs(personConfig)
@@ -33,93 +32,63 @@ export function useViewModel({ exportInputFileRef }: { exportInputFileRef: Ref<H
         avatar: '',
         identity: '',
     })
-    async function getExcelTemplateContent() {
-        const locale = i18n.global.locale.value
-        if (locale === 'zhCn') {
-            const templateData = await readLocalFileAsArraybuffer(`${baseUrl}人口登记表-zhCn.xlsx`)
-            return templateData
-        }
-        else {
-            const templateData = await readLocalFileAsArraybuffer(`${baseUrl}personListTemplate-en.xlsx`)
-            return templateData
-        }
-    }
-    /// 向worker发送消息
-    function sendWorkerMessage(message: any) {
-        if (worker) {
-            worker.postMessage(message)
-        }
-    }
-    /// 开始导入
-    async function startWorker(data: string) {
-        loading?.show()
-        getExcelTemplateContent()
-        sendWorkerMessage({ type: 'start', data, templateData: await getExcelTemplateContent() })
-    }
-    /**
-     * 获取用户数据
-     */
-    async function handleFileChange(e: Event) {
-        if (worker) {
-            worker.onmessage = (e) => {
-                if (e.data.type === 'done') {
-                    personConfig.resetPerson()
-                    personConfig.addNotPersonList(e.data.data)
-                    // 提示导入成功
-                    toast.open({
-                        message: t('error.importSuccess'),
-                        type: 'success',
-                        position: 'top-right',
-                    })
-                    // 导入成功后清空file input
-                    clearFileInput()
-                }
-                if (e.data.type === 'error') {
-                    if (e.data.message === 'not right template') {
-                        toast.open({
-                            message: t('error.excelFileError'),
-                            type: 'error',
-                            position: 'top-right',
-                        })
-                        return
-                    }
-                    toast.open({
-                        message: e.data.message || t('error.importFail'),
-                        type: 'error',
-                        position: 'top-right',
-                    })
-                    // toast.warning(e.data.message || '导入错误')
-                }
-                loading?.hide()
-            }
-        }
-        const dataBinary = await readFileBinary(((e.target as HTMLInputElement).files as FileList)[0]!)
-        startWorker(dataBinary)
-    }
-    // 清空file input
-    function clearFileInput() {
+    let importing = false
+
+    function finishImport(message: string, type: 'success' | 'error') {
+        importing = false
         if (exportInputFileRef.value) {
             exportInputFileRef.value.value = ''
         }
+        loading?.hide()
+        toast.open({ message, type, position: 'top-right' })
     }
+
+    worker.onmessage = async ({ data }) => {
+        if (data.type !== 'done') {
+            finishImport(t('error.excelFileError'), 'error')
+            return
+        }
+        try {
+            await personConfig.replacePersonList(data.data)
+            finishImport(t('error.importSuccess'), 'success')
+        }
+        catch {
+            finishImport(t('error.importFail'), 'error')
+        }
+    }
+    worker.onerror = () => finishImport(t('error.importFail'), 'error')
+    onUnmounted(() => {
+        worker.terminate()
+        if (importing) {
+            loading?.hide()
+        }
+    })
+
+    async function handleFileChange(event: Event) {
+        const file = (event.target as HTMLInputElement).files?.[0]
+        if (!file || importing) {
+            return
+        }
+        importing = true
+        loading?.show()
+        try {
+            const data = await file.arrayBuffer()
+            worker.postMessage(data, [data])
+        }
+        catch {
+            finishImport(t('error.importFail'), 'error')
+        }
+    }
+
     function downloadTemplate() {
-        // 下载
-        const templateFileName = i18n.global.t('data.xlsxName')
-        const fileUrl = `${baseUrl}${templateFileName}`
-        fetch(fileUrl)
-            .then(res => res.blob())
-            .then((blob) => {
-                const url = window.URL.createObjectURL(blob)
-                const a = document.createElement('a')
-                a.href = url
-                a.download = templateFileName
-                a.click()
-                toast.open({
-                    message: t('error.downloadSuccess'),
-                    type: 'success',
-                    position: 'top-right',
-                })
-            })
+        const headerLanguage = i18n.global.locale.value === 'en' ? 1 : 0
+        const headers = [personColumns.uid, personColumns.name, personColumns.department, personColumns.identity]
+            .map(aliases => aliases[headerLanguage])
+        const sheet = XLSX.utils.aoa_to_sheet([headers])
+        sheet['!cols'] = headers.map(() => ({ wch: 20 }))
+        const workbook = XLSX.utils.book_new()
+        XLSX.utils.book_append_sheet(workbook, sheet, '名单')
+        XLSX.writeFile(workbook, t('data.xlsxName'), { compression: true })
     }
     // 导出数据
     function exportData() {

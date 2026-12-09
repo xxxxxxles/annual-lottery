@@ -63,10 +63,6 @@ const limitType = '.xlsx,.xls'
             <button class="no-underline btn btn-secondary btn-sm" @click="downloadTemplate">
               {{ t('button.downloadTemplate') }}
             </button>
-            <!-- <a
-              class="no-underline btn btn-secondary btn-sm" :download="t('data.xlsxName')" target="_blank"
-              :href="`${baseUrl}${t('data.xlsxName')}`"
-            >{{ t('button.downloadTemplate') }}</a> -->
           </div>
           <div class="">
             <label for="explore">
@@ -99,6 +95,7 @@ const limitType = '.xlsx,.xls'
       </template>
     </PageHeader>
 
+    <p class="my-3 text-sm opacity-80">{{ t('table.localRoster') }}</p>
     <DaiysuiTable :table-columns="tableColumnList" :data="allPersonList" />
   </div>
 </template>

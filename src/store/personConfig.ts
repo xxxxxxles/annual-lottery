@@ -141,12 +141,15 @@ export const usePersonConfig = defineStore('person', () => {
         personDb.deleteAll('alreadyPersonList')
     }
 
-    // 删除所有人员
-    function resetPerson() {
-        personConfig.value.allPersonList = []
+    async function replacePersonList(people: IPersonConfig[]) {
+        const db = personDb.dbStore
+        await db.transaction('rw', db.allPersonList, db.alreadyPersonList, async () => {
+            await db.allPersonList.clear()
+            await db.alreadyPersonList.clear()
+            await db.allPersonList.bulkAdd(people)
+        })
+        personConfig.value.allPersonList = people
         personConfig.value.alreadyPersonList = []
-        personDb.deleteAll('allPersonList')
-        personDb.deleteAll('alreadyPersonList')
     }
     // 重置已中奖人员
     function resetAlreadyPerson() {
@@ -195,7 +198,7 @@ export const usePersonConfig = defineStore('person', () => {
         moveAlreadyToNot,
         deletePerson,
         deleteAllPerson,
-        resetPerson,
+        replacePersonList,
         resetAlreadyPerson,
         setDefaultPersonList,
         reset,

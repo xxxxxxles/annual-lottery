@@ -1,59 +1,38 @@
 import * as XLSX from 'xlsx'
 import { addOtherInfo } from '@/utils'
-// 定义消息类型
-interface WorkerMessage {
-    type: 'start' | 'stop' | 'reset'
-    data: any
-    templateData: any
-}
+import { personColumns } from './personSpreadsheet'
 
-let allData: any[] = []
-
-function headersEqual(template: string[], actual: string[]): boolean {
-    return template.length >= actual.length
-      && actual.some(item => template.includes(item))
-}
-// 接收主线程消息
-globalThis.onmessage = async (e: MessageEvent<WorkerMessage>) => {
-    switch (e.data.type) {
-        case 'start':
-        {
-            const fileData = e.data.data
-            const templateData = e.data.templateData
-
-            const workBook = XLSX.read(fileData, { type: 'binary', cellDates: true })
-            const workSheet = workBook.Sheets[workBook.SheetNames[0]]
-            const excelData: object[] = XLSX.utils.sheet_to_json(workSheet)
-
-            const templateWorkBook = XLSX.read(templateData, { type: 'array', cellDates: true })
-            const templateWorkSheet = templateWorkBook.Sheets[templateWorkBook.SheetNames[0]]
-            const templateExcelData: object[] = XLSX.utils.sheet_to_json(templateWorkSheet)
-
-            const templateHeader = Object.keys(templateExcelData[0])
-            const header = Object.keys(excelData[0])
-
-            if (!headersEqual(templateHeader, header)) {
-                globalThis.postMessage({
-                    type: 'error',
-                    data: null,
-                    message: 'not right template',
-                })
-                return
-            }
-            allData = addOtherInfo(excelData)
-            globalThis.postMessage({
-                type: 'done',
-                data: allData,
-                message: '读取完成',
-            })
-            break
+globalThis.onmessage = ({ data }: MessageEvent<ArrayBuffer>) => {
+    try {
+        const workbook = XLSX.read(data, { type: 'array' })
+        const sheet = workbook.Sheets[workbook.SheetNames[0]]
+        const [headers = [], ...rows] = XLSX.utils.sheet_to_json<string[]>(sheet, {
+            header: 1,
+            raw: false,
+            blankrows: false,
+        })
+        const columnIndex = (aliases: string[]) => headers.findIndex(header => aliases.some(
+            alias => header?.trim().toLowerCase() === alias.toLowerCase(),
+        ))
+        const uid = columnIndex(personColumns.uid)
+        const name = columnIndex(personColumns.name)
+        const department = columnIndex(personColumns.department)
+        const identity = columnIndex(personColumns.identity)
+        const avatar = columnIndex(personColumns.avatar)
+        const people = rows.map(row => ({
+            uid: row[uid]?.trim() || '',
+            name: row[name]?.trim() || '',
+            department: row[department]?.trim() || '',
+            identity: row[identity]?.trim() || '',
+            avatar: row[avatar]?.trim() || '',
+        })).filter(person => person.name)
+        if (!people.length) {
+            globalThis.postMessage({ type: 'error' })
+            return
         }
-        default:
-            globalThis.postMessage({
-                type: 'fail',
-                data: null,
-                message: '读取失败',
-            })
-            break
+        globalThis.postMessage({ type: 'done', data: addOtherInfo(people) })
+    }
+    catch {
+        globalThis.postMessage({ type: 'error' })
     }
 }

@@ -1,6 +1,7 @@
 <script setup lang='ts'>
 import { computed } from 'vue'
 import { useI18n } from 'vue-i18n'
+import { personAvatarUrl } from '@/utils/personCard'
 
 const props = defineProps({
     data: {
@@ -48,7 +49,11 @@ const actionsColumns = computed<any[]>(() => {
         <tr v-for="item in data" :key="item.id" class="hover">
           <!-- <th>{{ item.id }}</th> -->
           <td v-for="(column, index) in dataColumns" :key="index">
-            <span v-if="column.formatValue" v-html="column.formatValue(item)" />
+            <template v-if="column.props === 'avatar'">
+              <img v-if="personAvatarUrl(item.avatar)" :src="personAvatarUrl(item.avatar)" alt="" width="50" height="50">
+              <span v-else>–</span>
+            </template>
+            <span v-else-if="column.formatValue">{{ column.formatValue(item) }}</span>
             <span v-else>{{ item[column.props] }}</span>
           </td>
           <!-- action -->
