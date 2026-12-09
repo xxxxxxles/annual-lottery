@@ -3,6 +3,7 @@ export enum LotteryStatus {
     ready = 1,
     running = 2,
     end = 3,
+    revealing = 4,
 }
 export interface TargetType {
     grid: any[]

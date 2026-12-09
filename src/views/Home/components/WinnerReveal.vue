@@ -1,0 +1,102 @@
+<script setup lang="ts">
+import type { IPersonConfig } from '@/types/storeType'
+import { useI18n } from 'vue-i18n'
+
+defineProps<{
+    winners: IPersonConfig[]
+    columns: number
+    revealed: number
+    total: number
+    cardColor: string
+}>()
+
+const { t } = useI18n()
+</script>
+
+<template>
+  <section class="winner-reveal" :style="{ '--winner-columns': columns, '--winner-color': cardColor }">
+    <div class="winner-stage">
+      <p class="winner-progress" role="status">
+        {{ t('viewTitle.revealProgress', { revealed, total }) }}
+      </p>
+      <div class="winner-grid">
+        <div v-for="winner in winners" :key="winner.id" class="winner-card">
+          <span class="winner-name">{{ winner.name }}</span>
+          <span v-if="winner.department" class="winner-department">{{ winner.department }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+</template>
+
+<style scoped>
+.winner-reveal {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse at center, #070e1738, #070e17a8);
+  pointer-events: none;
+}
+
+.winner-stage {
+  width: min(calc(100vw - 2rem), calc(var(--winner-columns) * 15rem));
+  padding-inline: clamp(.25rem, 1.5vw, 1rem);
+  color: #ffe0a0;
+}
+
+.winner-progress {
+  margin: 0 0 1rem;
+  text-align: center;
+  font-size: clamp(.9rem, 2vw, 1.15rem);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 2px 8px #000;
+}
+
+.winner-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--winner-columns), minmax(0, 1fr));
+  gap: clamp(.4rem, 2vw, 1rem);
+  min-height: clamp(7rem, 20vw, 12rem);
+}
+
+.winner-card {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: .5rem;
+  padding: clamp(.45rem, 2vw, 1rem);
+  border: 1px solid #f7d88c;
+  border-radius: 1rem;
+  background: linear-gradient(145deg, #fff1cb18, #17051048), var(--winner-color);
+  box-shadow: inset 0 0 0 4px #edc77535, 0 1rem 2.5rem #0007;
+  text-align: center;
+  animation: winner-arrival 600ms cubic-bezier(.15, .8, .25, 1) both;
+}
+
+.winner-name, .winner-department {
+  overflow-wrap: anywhere;
+}
+
+.winner-name {
+  font-size: clamp(1rem, 4vw, 2.5rem);
+  font-weight: 750;
+  line-height: 1.2;
+}
+
+.winner-department {
+  font-size: clamp(.7rem, 2vw, 1rem);
+  color: #fff2d3;
+}
+
+@keyframes winner-arrival {
+  from { opacity: 0; transform: translateY(1rem) scale(.9); filter: blur(5px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .winner-card { animation: none; }
+}
+</style>

@@ -5,11 +5,13 @@ import HeaderTitle from './components/HeaderTitle/index.vue'
 import OptionButton from './components/OptionsButton/index.vue'
 import PrizeList from './components/PrizeList/index.vue'
 import StarsBackground from './components/StarsBackground/index.vue'
+import WinnerReveal from './components/WinnerReveal.vue'
+import { LotteryStatus } from './type'
 import { useViewModel } from './useViewModel'
 import 'vue-toast-notification/dist/theme-sugar.css'
 
 const viewModel = useViewModel()
-const { setDefaultPersonList, tableData, currentStatus, countdown, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal } = viewModel
+const { setDefaultPersonList, tableData, currentStatus, countdown, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal, visibleWinners, revealedCount, totalWinners, winnerGroupSize, luckyColor } = viewModel
 const globalConfig = useStore().globalConfig
 
 const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, getBackground: homeBackground } = storeToRefs(globalConfig)
@@ -27,6 +29,14 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
     :title-font-sync-global="titleFontSyncGlobal"
   />
   <div id="container" ref="containerRef" class="3dContainer" :style="{ color: textColor }">
+    <WinnerReveal
+      v-if="revealedCount"
+      :winners="visibleWinners"
+      :columns="winnerGroupSize"
+      :revealed="revealedCount"
+      :total="totalWinners"
+      :card-color="luckyColor"
+    />
     <OptionButton
       :current-status="currentStatus"
       :table-data="tableData"
@@ -38,7 +48,10 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
     />
   </div>
   <StarsBackground :home-background="homeBackground" />
-  <PrizeList class="absolute left-0 top-32" />
+  <PrizeList
+    class="absolute left-0 top-32"
+    :inert="countdown !== null || currentStatus === LotteryStatus.running || revealedCount > 0"
+  />
 </template>
 
 <style scoped lang="scss">

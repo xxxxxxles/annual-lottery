@@ -1,6 +1,7 @@
 export const viewTitleEn = {
     personManagement: 'Person Management',
     drawCountdown: 'Winner reveal in',
+    revealProgress: 'Winners revealed {revealed} / {total}',
     winnerManagement: 'Winner Management',
     prizeManagement: 'Prize Management',
     globalSetting: 'Global Setting',
@@ -10,6 +11,7 @@ export const viewTitleEn = {
 export const viewTitleZhCn = {
     personManagement: '人员管理',
     drawCountdown: '即将揭晓',
+    revealProgress: '已揭晓 {revealed} / {total} 位',
     winnerManagement: '已中奖人员管理',
     prizeManagement: '奖项配置',
     globalSetting: '全局配置',
