@@ -55,10 +55,8 @@
     cursor: default;
     user-select: none;
 
-    &::before {
-        background-color: linear-gradient(-45deg, #e81cff 0%, #40c9ff 100%);
-        border: 1px solid linear-gradient(-45deg, #e81cff 0%, #40c9ff 100%);
-    }
+    outline: 1px solid #f7d88c;
+    outline-offset: -3px;
 
     .card-id {
         position: absolute;

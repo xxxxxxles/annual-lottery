@@ -36,7 +36,6 @@ export function useViewModel() {
         getCardColor: cardColor,
         getPatterColor: patternColor,
         getPatternList: patternList,
-        getTextColor: textColor,
         getLuckyColor: luckyColor,
         getCardSize: cardSize,
         getTextSize: textSize,
@@ -880,7 +879,6 @@ export function useViewModel() {
                 tableData.value = initTableData({ allPersonList: allPersonList.value, rowCount: rowCount.value })
                 initThreeJs()
                 animation()
-                containerRef.value!.style.color = `${textColor}`
                 randomBallData()
                 window.addEventListener('keydown', listenKeyboard)
                 isInitialDone.value = true

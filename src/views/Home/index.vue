@@ -26,7 +26,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
     :title-font="titleFont"
     :title-font-sync-global="titleFontSyncGlobal"
   />
-  <div id="container" ref="containerRef" class="3dContainer">
+  <div id="container" ref="containerRef" class="3dContainer" :style="{ color: textColor }">
     <OptionButton
       :current-status="currentStatus"
       :table-data="tableData"

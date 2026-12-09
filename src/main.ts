@@ -10,6 +10,7 @@ import i18n from '@/locales/i18n'
 // svg全局组件// 路由
 import router from '@/router'
 import App from './App.vue'
+import { migrateCardPalette } from './store/cardPalette'
 import './style.css'
 import './style/markdown.css'
 import './style/style.scss'
@@ -26,6 +27,12 @@ import 'virtual:svg-icons-register'
             const storageData = JSON.parse(globalConfigStr)
             // 根据persist策略，数据存储在globalConfig属性下
             const globalConfig = storageData.globalConfig || storageData
+            const paletteMigrationKey = 'annualLottery.burgundyPalette'
+            if (globalConfig.theme && !localStorage.getItem(paletteMigrationKey)) {
+                migrateCardPalette(globalConfig.theme)
+                localStorage.setItem('globalConfig', JSON.stringify(storageData))
+                localStorage.setItem(paletteMigrationKey, '1')
+            }
 
             // 设置主题
             if (globalConfig.theme?.name) {

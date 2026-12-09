@@ -1,6 +1,7 @@
 import type { IImage, IMusic } from '@/types/storeType'
 import { defineStore } from 'pinia'
 import i18n, { defaultLanguage, languagePreferenceKey } from '@/locales/i18n'
+import { defaultCardPalette } from './cardPalette'
 import { defaultImageList, defaultMusicList, defaultPatternList } from './data'
 // import { IPrizeConfig } from '@/types/storeType';
 export const useGlobalConfig = defineStore('global', {
@@ -16,13 +17,10 @@ export const useGlobalConfig = defineStore('global', {
                 theme: {
                     name: 'dracula',
                     detail: { primary: '#0f5fd3' },
-                    cardColor: '#519e9c',
+                    ...defaultCardPalette,
                     cardWidth: 140,
                     cardHeight: 200,
-                    textColor: '#fff0ce',
-                    luckyCardColor: '#e4b668',
                     textSize: 30,
-                    patternColor: '#4a8585',
                     patternList: defaultPatternList as number[],
                     background: {}, // 背景颜色或图片
                     font: '微软雅黑',
@@ -300,13 +298,10 @@ export const useGlobalConfig = defineStore('global', {
                 theme: {
                     name: 'dracula',
                     detail: { primary: '#0f5fd3' },
-                    cardColor: '#519e9c',
+                    ...defaultCardPalette,
                     cardWidth: 140,
                     cardHeight: 200,
-                    textColor: '#fff0ce',
-                    luckyCardColor: '#e4b668',
                     textSize: 30,
-                    patternColor: '#4a8585',
                     patternList: defaultPatternList as number[],
                     background: {}, // 背景颜色或图片
                     font: '微软雅黑',
