@@ -764,8 +764,8 @@ export function useViewModel() {
     /**
      * @description: 设置默认人员列表
      */
-    function setDefaultPersonList() {
-        personConfig.setDefaultPersonList()
+    async function setDefaultPersonList() {
+        await personConfig.setDefaultPersonList()
         // 刷新页面
         window.location.reload()
     }

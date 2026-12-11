@@ -82,7 +82,7 @@ watch ([prizeShow, () => props.temporaryPrizeShow], (val) => {
                 v-if="item.isUsed"
                 class="absolute z-50 w-full left-0 h-full bg-gray-800/70 item-mask rounded-xl"
               />
-              <figure class="w-10 h-10 rounded-xl">
+              <figure class="w-12 h-12 shrink-0 overflow-hidden rounded-xl">
                 <ImageSync v-if="item.picture.url" :img-item="item.picture" />
                 <img
                   v-else :src="defaultPrizeImage" alt="Prize"

@@ -16,12 +16,21 @@ export const usePersonConfig = defineStore('person', () => {
         allPersonList: [] as IPersonConfig[],
         alreadyPersonList: [] as IPersonConfig[],
     })
-    personDb.getDataSortedByDateTime('allPersonList', 'createTime').then((data) => {
-        personConfig.value.allPersonList = data
-    })
-    personDb.getAllData('alreadyPersonList').then((data) => {
-        personConfig.value.alreadyPersonList = data
-    })
+    const rosterVersionKey = 'annualLottery.eventRoster'
+    Promise.all([
+        personDb.getDataSortedByDateTime('allPersonList', 'createTime'),
+        personDb.getAllData('alreadyPersonList'),
+    ]).then(async ([people, winners]) => {
+        const isDemo = people.length === 36 && people.every((person: IPersonConfig) => /^U1001560\d{2}$/.test(person.uid) && !person.isWin)
+        if (!localStorage.getItem(rosterVersionKey) && !winners.length && (!people.length || isDemo)) {
+            await setDefaultPersonList()
+        }
+        else {
+            personConfig.value.allPersonList = people
+            personConfig.value.alreadyPersonList = winners
+        }
+        localStorage.setItem(rosterVersionKey, '1')
+    }).catch(console.error)
 
     // NOTE: getter
     // 获取全部配置
@@ -166,14 +175,9 @@ export const usePersonConfig = defineStore('person', () => {
         personDb.setAllData('allPersonList', allPersonListRaw)
         personDb.deleteAll('alreadyPersonList')
     }
-    function setDefaultPersonList() {
-        personConfig.value.allPersonList = defaultPersonList.map((item: any) => {
-            item.uuid = uuidv4()
-            return item
-        })
-        personConfig.value.alreadyPersonList = []
-        personDb.setAllData('allPersonList', defaultPersonList)
-        personDb.deleteAll('alreadyPersonList')
+    async function setDefaultPersonList() {
+        const people = structuredClone(defaultPersonList).map(person => ({ ...person, uuid: uuidv4() }))
+        await replacePersonList(people)
     }
     // 重置所有配置
     function reset() {

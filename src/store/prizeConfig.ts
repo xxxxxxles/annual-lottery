@@ -190,17 +190,34 @@ export function migrateLegacyDefaultPrizes() {
             ['001', '三等奖', 3], ['002', '二等奖', 2], ['003', '一等奖', 1],
             ['004', '超级大奖', 1], ['005', '特别奖', 1],
         ] as const
-        if (!Array.isArray(config?.prizeList) || config.prizeList.length !== legacy.length
-            || config.temporaryPrize?.isShow || !legacy.every(([id, name, count], index) => {
+        if (!Array.isArray(config?.prizeList)) {
+            return
+        }
+        const defaults = createDefaultPrizes()
+        const matchesLegacy = config.prizeList.length === legacy.length && !config.temporaryPrize?.isShow
+            && legacy.every(([id, name, count], index) => {
                 const prize = config.prizeList[index]
                 return prize?.id === id && prize.name === name && prize.desc === name
                     && prize.count === count && prize.isUsedCount === 0 && !prize.isUsed && prize.isShow
                     && !prize.isAll && !prize.separateCount?.countList?.length
-            })) {
-            return
+            })
+        if (matchesLegacy) {
+            config.prizeList = defaults
+            config.currentPrize = defaults[0]
         }
-        config.prizeList = createDefaultPrizes()
-        config.currentPrize = config.prizeList[0]
+        else {
+            let changed = false
+            for (const prize of config.prizeList) {
+                const preset = defaults.find(item => item.id === prize.id && item.desc === prize.desc)
+                if (preset && (!prize.picture?.url || prize.picture.id === preset.picture.id) && prize.picture?.url !== preset.picture.url) {
+                    prize.picture = preset.picture
+                    changed = true
+                }
+            }
+            if (!changed) {
+                return
+            }
+        }
         localStorage.setItem('prizeConfig', JSON.stringify(saved))
     }
     catch {
