@@ -102,134 +102,23 @@ export const defaultMusicList = [
 
 ]
 
-export const defaultPrizeList = <IPrizeConfig[]>[
-    {
-        id: '001',
-        name: '三等奖',
-        sort: 1,
+export function createDefaultPrizes(): IPrizeConfig[] {
+    return [
+        { id: '001', name: '三等奖', desc: '红包', count: 6, sort: 1 },
+        { id: '002', name: '二等奖', desc: 'Apple Watch', count: 1, sort: 2 },
+        { id: '003', name: '一等奖', desc: 'MacBook Neo', count: 1, sort: 3 },
+    ].map(prize => ({
+        ...prize,
         isAll: false,
-        count: 3,
         isUsedCount: 0,
-        picture: {
-            id: '2',
-            name: '三等奖',
-            url: `${originUrl}/resource/image/image3.png`,
-        },
-        separateCount: {
-            enable: true,
-            countList: [],
-        },
-        desc: '三等奖',
+        picture: { id: '', name: '', url: '' },
+        separateCount: { enable: false, countList: [] },
         isShow: true,
         isUsed: false,
         frequency: 1,
-    },
-    {
-        id: '002',
-        name: '二等奖',
-        sort: 2,
-        isAll: false,
-        count: 2,
-        isUsedCount: 0,
-        picture: {
-            id: '1',
-            name: '二等奖',
-            url: `${originUrl}/resource/image/image2.png`,
-        },
-        separateCount: {
-            enable: false,
-            countList: [],
-        },
-        desc: '二等奖',
-        isShow: true,
-        isUsed: false,
-        frequency: 1,
-    },
-    {
-        id: '003',
-        name: '一等奖',
-        sort: 3,
-        isAll: false,
-        count: 1,
-        isUsedCount: 0,
-        picture: {
-            id: '0',
-            name: '一等奖',
-            url: `${originUrl}/resource/image/image1.png`,
-        },
-        separateCount: {
-            enable: false,
-            countList: [],
-        },
-        desc: '一等奖',
-        isShow: true,
-        isUsed: false,
-        frequency: 1,
-    },
-    {
-        id: '004',
-        name: '超级大奖',
-        sort: 4,
-        isAll: false,
-        count: 1,
-        isUsedCount: 0,
-        picture: {
-            id: '3',
-            name: '超级奖',
-            url: `${originUrl}/resource/image/image4.png`,
-        },
-        separateCount: {
-            enable: false,
-            countList: [],
-        },
-        desc: '超级大奖',
-        isShow: true,
-        isUsed: false,
-        frequency: 1,
-    },
-    {
-        id: '005',
-        name: '特别奖',
-        sort: 5,
-        isAll: false,
-        count: 1,
-        isUsedCount: 0,
-        picture: {
-            id: '4',
-            name: '特别奖',
-            url: `${originUrl}/resource/image/image5.png`,
-        },
-        separateCount: {
-            enable: false,
-            countList: [],
-        },
-        desc: '特别奖',
-        isShow: true,
-        isUsed: false,
-        frequency: 1,
-    },
-]
-export const defaultCurrentPrize = <IPrizeConfig>{
-    id: '001',
-    name: '三等奖',
-    sort: 1,
-    isAll: false,
-    count: 12,
-    isUsedCount: 0,
-    picture: {
-        id: '2',
-        name: '三等奖',
-        url: `${originUrl}/resource/image/image3.png`,
-    },
-    separateCount: {
-        enable: true,
-        countList: [],
-    },
-    desc: '三等奖',
-    isShow: true,
-    isUsed: false,
-    frequency: 1,
+    }))
 }
+
 export const defaultTemporaryPrize = <IPrizeConfig>{
     id: '',
     name: '',

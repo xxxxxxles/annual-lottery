@@ -1,13 +1,14 @@
 import type { IPrizeConfig } from '@/types/storeType'
 import { defineStore } from 'pinia'
-import { defaultCurrentPrize, defaultPrizeList } from './data'
+import { createDefaultPrizes } from './data'
 
 export const usePrizeConfig = defineStore('prize', {
     state() {
+        const prizeList = createDefaultPrizes()
         return {
             prizeConfig: {
-                prizeList: defaultPrizeList,
-                currentPrize: defaultCurrentPrize,
+                prizeList,
+                currentPrize: prizeList[0],
                 temporaryPrize: {
                     id: '',
                     name: '',
@@ -137,9 +138,10 @@ export const usePrizeConfig = defineStore('prize', {
         },
         // 重置所有配置
         resetDefault() {
+            const prizeList = createDefaultPrizes()
             this.prizeConfig = {
-                prizeList: defaultPrizeList,
-                currentPrize: defaultCurrentPrize,
+                prizeList,
+                currentPrize: prizeList[0],
                 temporaryPrize: {
                     id: '',
                     name: '',
@@ -175,3 +177,33 @@ export const usePrizeConfig = defineStore('prize', {
         ],
     },
 })
+
+export function migrateLegacyDefaultPrizes() {
+    const raw = localStorage.getItem('prizeConfig')
+    if (!raw) {
+        return
+    }
+    try {
+        const saved = JSON.parse(raw)
+        const config = saved?.prizeConfig
+        const legacy = [
+            ['001', '三等奖', 3], ['002', '二等奖', 2], ['003', '一等奖', 1],
+            ['004', '超级大奖', 1], ['005', '特别奖', 1],
+        ] as const
+        if (!Array.isArray(config?.prizeList) || config.prizeList.length !== legacy.length
+            || config.temporaryPrize?.isShow || !legacy.every(([id, name, count], index) => {
+                const prize = config.prizeList[index]
+                return prize?.id === id && prize.name === name && prize.desc === name
+                    && prize.count === count && prize.isUsedCount === 0 && !prize.isUsed && prize.isShow
+                    && !prize.isAll && !prize.separateCount?.countList?.length
+            })) {
+            return
+        }
+        config.prizeList = createDefaultPrizes()
+        config.currentPrize = config.prizeList[0]
+        localStorage.setItem('prizeConfig', JSON.stringify(saved))
+    }
+    catch {
+        // Ignore unusable saved data here.
+    }
+}

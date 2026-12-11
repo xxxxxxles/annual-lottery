@@ -76,7 +76,7 @@ watch ([prizeShow, () => props.temporaryPrizeShow], (val) => {
           >
             <div
               v-if="item.isShow"
-              class="relative flex flex-row items-center justify-between w-64 h-20 px-3 gap-6 shadow-xl card bg-base-100"
+              class="relative flex flex-row items-center justify-between w-64 h-24 px-3 gap-4 shadow-xl card bg-base-100"
             >
               <div
                 v-if="item.isUsed"
@@ -90,14 +90,17 @@ watch ([prizeShow, () => props.temporaryPrizeShow], (val) => {
                 >
               </figure>
               <div class="items-center p-0 card-body">
-                <div class="tooltip tooltip-left w-full pl-1" :data-tip="item.name">
+                <div class="tooltip tooltip-left w-full pl-1" :data-tip="item.desc && item.desc !== item.name ? item.desc : item.name">
                   <h2
-                    class="w-24 p-0 m-0 overflow-hidden card-title whitespace-nowrap text-ellipsis"
+                    class="w-32 p-0 m-0 overflow-hidden card-title whitespace-nowrap text-ellipsis"
                   >
                     {{ item.name }}
                   </h2>
+                  <p v-if="item.desc && item.desc !== item.name" class="text-xs text-amber-100">
+                    {{ item.desc }}
+                  </p>
                 </div>
-                <p class="absolute z-40 p-0 m-0 text-gray-300/80 mt-9">
+                <p class="absolute z-40 p-0 m-0 text-gray-300/80 mt-11">
                   {{ item.isUsedCount }}/{{
                     item.count }}
                 </p>

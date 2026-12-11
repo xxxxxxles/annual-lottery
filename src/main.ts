@@ -11,6 +11,7 @@ import i18n from '@/locales/i18n'
 import router from '@/router'
 import App from './App.vue'
 import { migrateCardPalette } from './store/cardPalette'
+import { migrateLegacyDefaultPrizes } from './store/prizeConfig'
 import './style.css'
 import './style/markdown.css'
 import './style/style.scss'
@@ -51,6 +52,8 @@ import 'virtual:svg-icons-register'
         console.warn('Failed to set initial theme and font:', e)
     }
 })()
+
+migrateLegacyDefaultPrizes()
 
 const app = createApp(App)
 const pinia = createPinia()
