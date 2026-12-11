@@ -68,9 +68,10 @@ export function useViewModel() {
     const tableData = ref<any[]>([])
     const luckyTargets = ref<IPersonConfig[]>([])
     const revealedCount = ref(0)
+    const totalWinners = ref(0)
     let revealTimer: ReturnType<typeof setTimeout> | undefined
     const winnerGroupStart = computed(() => Math.floor(Math.max(0, revealedCount.value - 1) / WINNERS_PER_SCREEN) * WINNERS_PER_SCREEN)
-    const winnerGroupSize = computed(() => Math.min(WINNERS_PER_SCREEN, luckyTargets.value.length - winnerGroupStart.value))
+    const winnerGroupSize = computed(() => Math.min(WINNERS_PER_SCREEN, totalWinners.value - winnerGroupStart.value))
     const visibleWinners = computed(() => luckyTargets.value.slice(winnerGroupStart.value, revealedCount.value))
     const intervalTimer = ref<any>(null)
     const isInitialDone = ref<boolean>(false)
@@ -444,7 +445,9 @@ export function useViewModel() {
 
             return
         }
-        const personPool = currentPrize.value.isAll ? notThisPrizePersonList.value : notPersonList.value
+        const eligible = currentPrize.value.isAll ? notThisPrizePersonList.value : notPersonList.value
+        const drawnIds = new Set(luckyTargets.value.map(person => person.id))
+        const personPool = eligible.filter(person => !drawnIds.has(person.id))
         if (!personPool.length) {
             toast.open({
                 message: i18n.global.t('error.personNotEnough'),
@@ -455,7 +458,7 @@ export function useViewModel() {
 
             return
         }
-        const count = Math.min(currentPrize.value.count - currentPrize.value.isUsedCount, personPool.length)
+        totalWinners.value = Math.min(currentPrize.value.count - currentPrize.value.isUsedCount, eligible.length)
         const seconds = Math.max(0, Math.floor(Number(definiteTime.value ?? 5)))
         if (Number.isFinite(seconds) && seconds > 0) {
             const deadline = performance.now() + seconds * 1000
@@ -479,10 +482,10 @@ export function useViewModel() {
             await enterLottery(250)
         }
 
-        luckyTargets.value = getRandomElements(personPool, count)
+        luckyTargets.value.push(...getRandomElements(personPool, 1))
 
         toast.open({
-            message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover: luckyTargets.value.length }),
+            message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover: 1 }),
             type: 'default',
             position: 'top-right',
             duration: 8000,
@@ -514,24 +517,22 @@ export function useViewModel() {
         rollBall(0, 1)
         controls.value.reset()
 
-        const revealNext = () => {
-            if (revealedCount.value >= luckyTargets.value.length) {
+        revealedCount.value++
+        playWinMusic()
+        revealTimer = setTimeout(() => {
+            const finished = revealedCount.value >= totalWinners.value
+            if (finished) {
                 confettiFire(0, CONFETTI_FIRE_MAX_COUNT)
-                canOperate.value = true
-                currentStatus.value = LotteryStatus.end
-                return
             }
-            revealedCount.value++
-            playWinMusic()
-            const groupFinished = revealedCount.value % WINNERS_PER_SCREEN === 0
-            revealTimer = setTimeout(revealNext, groupFinished ? 1600 : 950)
-        }
-        revealNext()
+            canOperate.value = true
+            currentStatus.value = finished ? LotteryStatus.end : LotteryStatus.ready
+        }, 650)
     }
 
     function clearReveal() {
         clearTimeout(revealTimer)
         revealedCount.value = 0
+        totalWinners.value = 0
         luckyTargets.value = []
     }
 
@@ -817,7 +818,7 @@ export function useViewModel() {
         revealedCount,
         visibleWinners,
         winnerGroupSize,
-        totalWinners: computed(() => luckyTargets.value.length),
+        totalWinners,
         luckyColor,
         tableData,
         currentStatus,

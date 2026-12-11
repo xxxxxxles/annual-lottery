@@ -16,7 +16,7 @@ export const tooltipEn = {
     timedStop: 'After the lottery begins, it will stop at a scheduled time by default, set to 5, with the unit in seconds. A value of 0 disables the scheduled stopping function',
     uploadImage: 'Upload Image',
     pleaseGoto: 'Please go to',
-    onceNumberMax: 'The remaining winners are revealed one at a time. Each screen shows up to three.',
+    onceNumberMax: 'Start one draw for each winner. Each screen shows up to three.',
 }
 
 export const tooltipZhCn = {
@@ -37,7 +37,7 @@ export const tooltipZhCn = {
     timedStop: '开始抽奖过后定时停止，默认为5，单位为秒，0为关闭定时停止功能',
     uploadImage: '上传图片',
     pleaseGoto: '请先前往',
-    onceNumberMax: '本奖项剩余名额将依次揭晓，每屏最多三位。',
+    onceNumberMax: '每点击一次开始抽奖，揭晓一位。每屏最多三位。',
 }
 
 export const tooltip = {
