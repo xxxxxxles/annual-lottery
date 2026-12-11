@@ -11,6 +11,7 @@ import i18n from '@/locales/i18n'
 import router from '@/router'
 import App from './App.vue'
 import { migrateCardPalette } from './store/cardPalette'
+import { defaultPatternList, isPreviousDefaultPattern } from './store/data'
 import { migrateLegacyDefaultPrizes } from './store/prizeConfig'
 import './style.css'
 import './style/markdown.css'
@@ -33,6 +34,11 @@ import 'virtual:svg-icons-register'
                 migrateCardPalette(globalConfig.theme)
                 localStorage.setItem('globalConfig', JSON.stringify(storageData))
                 localStorage.setItem(paletteMigrationKey, '1')
+            }
+
+            if (globalConfig.rowCount === 17 && isPreviousDefaultPattern(globalConfig.theme?.patternList)) {
+                globalConfig.theme.patternList = [...defaultPatternList]
+                localStorage.setItem('globalConfig', JSON.stringify(storageData))
             }
 
             // 设置主题

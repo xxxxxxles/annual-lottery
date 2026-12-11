@@ -12,7 +12,7 @@ export const dataEn = {
     operation: 'Operation',
     delete: 'Delete',
     removePerson: 'Remove the Person',
-    defaultTitle: 'Annual Celebration Draw',
+    defaultTitle: 'Annual Lucky Draw',
     xlsxName: 'personListTemplate-en.xlsx',
     readmeName: 'readme-en.md',
 }
@@ -31,7 +31,7 @@ export const dataZhCn = {
     operation: '操作',
     delete: '删除',
     removePerson: '移入未中奖名单',
-    defaultTitle: '年会幸运之夜',
+    defaultTitle: '年会幸运抽奖',
     xlsxName: '年会抽奖名单模板.xlsx',
     readmeName: 'readme-zhCn.md',
 }

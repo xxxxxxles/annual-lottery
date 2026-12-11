@@ -21,7 +21,7 @@ export const useGlobalConfig = defineStore('global', {
                     cardWidth: 140,
                     cardHeight: 200,
                     textSize: 30,
-                    patternList: defaultPatternList as number[],
+                    patternList: [...defaultPatternList],
                     background: {}, // 背景颜色或图片
                     font: '微软雅黑',
                     titleFont: '微软雅黑',
@@ -185,7 +185,7 @@ export const useGlobalConfig = defineStore('global', {
         },
         // 重置图案列表
         resetPatternList() {
-            this.globalConfig.theme.patternList = defaultPatternList
+            this.globalConfig.theme.patternList = [...defaultPatternList]
         },
         // 添加音乐
         addMusic(music: IMusic) {
@@ -302,7 +302,7 @@ export const useGlobalConfig = defineStore('global', {
                     cardWidth: 140,
                     cardHeight: 200,
                     textSize: 30,
-                    patternList: defaultPatternList as number[],
+                    patternList: [...defaultPatternList],
                     background: {}, // 背景颜色或图片
                     font: '微软雅黑',
                     titleFont: '微软雅黑',
