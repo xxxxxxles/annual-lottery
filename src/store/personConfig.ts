@@ -22,14 +22,37 @@ export const usePersonConfig = defineStore('person', () => {
         personDb.getAllData('alreadyPersonList'),
     ]).then(async ([people, winners]) => {
         const isDemo = people.length === 36 && people.every((person: IPersonConfig) => /^U1001560\d{2}$/.test(person.uid) && !person.isWin)
-        if (!localStorage.getItem(rosterVersionKey) && !winners.length && (!people.length || isDemo)) {
+        const rosterVersion = localStorage.getItem(rosterVersionKey)
+        const isPreviousEventRoster = rosterVersion === '1' && people.length === 54
+            && people.every((person: IPersonConfig) => Number.isInteger(person.id)
+                && person.uid === String(person.id + 1).padStart(3, '0'))
+        if (!rosterVersion && !winners.length && (!people.length || isDemo)) {
             await setDefaultPersonList()
+        }
+        else if (isPreviousEventRoster) {
+            const nameKey = (name: string) => name.replace(/\s/g, '')
+            const previousByName = new Map<string, IPersonConfig>(
+                people.map((person: IPersonConfig) => [nameKey(person.name), person]),
+            )
+            const updated = structuredClone(defaultPersonList).map((person, index) => {
+                const previous = previousByName.get(nameKey(person.name))
+                return previous
+                    ? { ...previous, name: person.name, uid: '' }
+                    : { ...person, id: 54 + index, uuid: uuidv4() }
+            })
+            const table = personDb.dbStore.allPersonList
+            await personDb.dbStore.transaction('rw', table, async () => {
+                await table.clear()
+                await table.bulkAdd(updated)
+            })
+            personConfig.value.allPersonList = updated
+            personConfig.value.alreadyPersonList = winners
         }
         else {
             personConfig.value.allPersonList = people
             personConfig.value.alreadyPersonList = winners
         }
-        localStorage.setItem(rosterVersionKey, '1')
+        localStorage.setItem(rosterVersionKey, '2')
     }).catch(console.error)
 
     // NOTE: getter
