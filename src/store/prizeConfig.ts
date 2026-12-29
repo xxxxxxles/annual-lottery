@@ -208,7 +208,13 @@ export function migrateLegacyDefaultPrizes() {
         else {
             let changed = false
             for (const prize of config.prizeList) {
-                const preset = defaults.find(item => item.id === prize.id && item.desc === prize.desc)
+                const wasAppleWatch = prize.id === '002' && prize.desc === 'Apple Watch'
+                const preset = defaults.find(item => item.id === prize.id && (item.desc === prize.desc || wasAppleWatch))
+                if (preset && wasAppleWatch) {
+                    prize.desc = preset.desc
+                    prize.picture = preset.picture
+                    changed = true
+                }
                 if (preset && (!prize.picture?.url || prize.picture.id === preset.picture.id) && prize.picture?.url !== preset.picture.url) {
                     prize.picture = preset.picture
                     changed = true
@@ -216,6 +222,10 @@ export function migrateLegacyDefaultPrizes() {
             }
             if (!changed) {
                 return
+            }
+            const current = config.prizeList.find((prize: IPrizeConfig) => prize.id === config.currentPrize?.id)
+            if (current) {
+                config.currentPrize = current
             }
         }
         localStorage.setItem('prizeConfig', JSON.stringify(saved))

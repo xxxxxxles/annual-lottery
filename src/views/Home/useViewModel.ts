@@ -70,8 +70,9 @@ export function useViewModel() {
     const revealedCount = ref(0)
     const totalWinners = ref(0)
     let revealTimer: ReturnType<typeof setTimeout> | undefined
-    const winnerGroupStart = computed(() => Math.floor(Math.max(0, revealedCount.value - 1) / WINNERS_PER_SCREEN) * WINNERS_PER_SCREEN)
-    const winnerGroupSize = computed(() => Math.min(WINNERS_PER_SCREEN, totalWinners.value - winnerGroupStart.value))
+    const winnersPerScreen = computed(() => currentPrize.value?.id === '001' || currentPrize.value?.name === '三等奖' ? 2 : WINNERS_PER_SCREEN)
+    const winnerGroupStart = computed(() => Math.floor(Math.max(0, revealedCount.value - 1) / winnersPerScreen.value) * winnersPerScreen.value)
+    const winnerGroupSize = computed(() => Math.min(winnersPerScreen.value, totalWinners.value - winnerGroupStart.value))
     const visibleWinners = computed(() => luckyTargets.value.slice(winnerGroupStart.value, revealedCount.value))
     const intervalTimer = ref<any>(null)
     const isInitialDone = ref<boolean>(false)
