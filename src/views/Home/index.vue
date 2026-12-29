@@ -11,7 +11,7 @@ import { useViewModel } from './useViewModel'
 import 'vue-toast-notification/dist/theme-sugar.css'
 
 const viewModel = useViewModel()
-const { setDefaultPersonList, tableData, currentStatus, countdown, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal, visibleWinners, revealedCount, totalWinners, winnerGroupSize, luckyColor } = viewModel
+const { setDefaultPersonList, tableData, currentStatus, countdown, stopLottery, containerRef, startLottery, continueLottery, quitLottery, isInitialDone, titleFont, titleFontSyncGlobal, visibleWinners, revealedCount, totalWinners, winnerGroupSize, winnerLayout, luckyColor } = viewModel
 const globalConfig = useStore().globalConfig
 
 const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, getBackground: homeBackground } = storeToRefs(globalConfig)
@@ -33,6 +33,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
       v-if="revealedCount"
       :winners="visibleWinners"
       :columns="winnerGroupSize"
+      :layout="winnerLayout"
       :revealed="revealedCount"
       :total="totalWinners"
       :card-color="luckyColor"
@@ -49,6 +50,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
   </div>
   <StarsBackground :home-background="homeBackground" />
   <PrizeList
+    v-show="!revealedCount || winnerLayout === 'center'"
     class="absolute left-0 top-32"
     :inert="countdown !== null || currentStatus === LotteryStatus.running || revealedCount > 0"
   />

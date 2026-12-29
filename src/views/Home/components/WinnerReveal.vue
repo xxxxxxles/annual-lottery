@@ -5,6 +5,7 @@ import { useI18n } from 'vue-i18n'
 defineProps<{
     winners: IPersonConfig[]
     columns: number
+    layout: 'center' | 'left' | 'sides'
     revealed: number
     total: number
     cardColor: string
@@ -14,7 +15,7 @@ const { t } = useI18n()
 </script>
 
 <template>
-  <section class="winner-reveal" :style="{ '--winner-columns': columns, '--winner-color': cardColor }">
+  <section class="winner-reveal" :class="`winner-reveal--${layout}`" :style="{ '--winner-columns': columns, '--winner-color': cardColor }">
     <div class="winner-stage">
       <p class="winner-progress" role="status">
         {{ t('viewTitle.revealProgress', { revealed, total }) }}
@@ -82,6 +83,72 @@ const { t } = useI18n()
   box-shadow: inset 0 0 0 4px #edc77535, 0 1rem 2.5rem #0007;
   text-align: center;
   animation: winner-arrival 850ms cubic-bezier(.22, .61, .36, 1) both;
+}
+
+.winner-reveal:not(.winner-reveal--center)::before {
+  display: none;
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-stage {
+  position: absolute;
+  inset: 0;
+  width: auto;
+  padding: 0;
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-progress {
+  position: absolute;
+  inset: auto 0 max(6rem, 13vh);
+  margin: 0;
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-grid {
+  position: absolute;
+  inset: 0 clamp(.65rem, 3vw, 3.5rem);
+  grid-template-columns: minmax(0, min(17vw, 16rem)) 1fr minmax(0, min(17vw, 16rem));
+  grid-template-rows: repeat(3, minmax(0, 1fr));
+  grid-auto-flow: column;
+  gap: clamp(.45rem, 1.4vh, .9rem) 0;
+  align-content: center;
+  height: clamp(12rem, 49vh, 28rem);
+  margin-block: auto;
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-card {
+  grid-column: 1;
+  min-width: 0;
+}
+
+.winner-reveal--sides .winner-grid .winner-card:nth-child(n + 4) {
+  grid-column: 3;
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-name {
+  font-size: clamp(.75rem, 2.1vw, 2rem);
+}
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .winner-reveal:not(.winner-reveal--center) .winner-grid {
+    inset: auto .75rem 8rem;
+    grid-template-columns: minmax(0, 1fr) .5rem minmax(0, 1fr);
+    height: auto;
+    min-height: 0;
+    grid-template-rows: repeat(3, 2rem);
+    gap: .25rem 0;
+  }
+
+  .winner-reveal:not(.winner-reveal--center) .winner-progress {
+    bottom: 6rem;
+  }
+
+  .winner-reveal:not(.winner-reveal--center) .winner-card {
+    padding: .2rem .35rem;
+    border-radius: .45rem;
+  }
+
+  .winner-reveal:not(.winner-reveal--center) .winner-department {
+    display: none;
+  }
 }
 
 .winner-name, .winner-department {

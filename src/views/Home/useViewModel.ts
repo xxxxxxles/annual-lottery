@@ -70,7 +70,17 @@ export function useViewModel() {
     const revealedCount = ref(0)
     const totalWinners = ref(0)
     let revealTimer: ReturnType<typeof setTimeout> | undefined
-    const winnersPerScreen = computed(() => currentPrize.value?.id === '001' || currentPrize.value?.name === '三等奖' ? 2 : WINNERS_PER_SCREEN)
+    const winnerLayout = computed(() => {
+        const prize = currentPrize.value
+        if (prize?.id === '001' || prize?.name === '三等奖') {
+            return 'sides'
+        }
+        if (prize?.id === '002' || prize?.name === '二等奖') {
+            return 'left'
+        }
+        return 'center'
+    })
+    const winnersPerScreen = computed(() => winnerLayout.value === 'sides' ? 6 : WINNERS_PER_SCREEN)
     const winnerGroupStart = computed(() => Math.floor(Math.max(0, revealedCount.value - 1) / winnersPerScreen.value) * winnersPerScreen.value)
     const winnerGroupSize = computed(() => Math.min(winnersPerScreen.value, totalWinners.value - winnerGroupStart.value))
     const visibleWinners = computed(() => luckyTargets.value.slice(winnerGroupStart.value, revealedCount.value))
@@ -485,12 +495,14 @@ export function useViewModel() {
 
         luckyTargets.value.push(...getRandomElements(personPool, 1))
 
-        toast.open({
-            message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover: 1 }),
-            type: 'default',
-            position: 'top-right',
-            duration: 8000,
-        })
+        if (winnerLayout.value === 'center') {
+            toast.open({
+                message: i18n.global.t('error.startDraw', { count: currentPrize.value.name, leftover: 1 }),
+                type: 'default',
+                position: 'top-right',
+                duration: 8000,
+            })
+        }
 
         // 开始播放抽奖音乐
         startLotteryMusic()
@@ -829,6 +841,7 @@ export function useViewModel() {
         revealedCount,
         visibleWinners,
         winnerGroupSize,
+        winnerLayout,
         totalWinners,
         luckyColor,
         tableData,
