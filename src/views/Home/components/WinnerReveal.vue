@@ -21,17 +21,18 @@ const { t } = useI18n()
       <p class="winner-progress" role="status">
         {{ t('viewTitle.revealProgress', { revealed, total }) }}
       </p>
-      <TransitionGroup tag="div" name="winner" class="winner-grid">
+      <div class="winner-grid">
         <div
           v-for="(winner, index) in winners"
           :key="winner.id"
           class="winner-card"
+          :style="{ '--winner-row': index % 3 }"
           :class="{ 'winner-card--spotlight': layout !== 'center' && showLatestInCenter && index === winners.length - 1 }"
         >
           <span class="winner-name">{{ winner.name }}</span>
           <span v-if="winner.department" class="winner-department">{{ winner.department }}</span>
         </div>
-      </TransitionGroup>
+      </div>
     </div>
   </section>
 </template>
@@ -111,22 +112,27 @@ const { t } = useI18n()
 .winner-reveal:not(.winner-reveal--center) .winner-grid {
   position: absolute;
   inset: 0 clamp(.65rem, 3vw, 3.5rem);
-  grid-template-columns: minmax(0, min(17vw, 16rem)) 1fr minmax(0, min(17vw, 16rem));
-  grid-template-rows: repeat(3, minmax(0, 1fr));
-  grid-auto-flow: column;
-  gap: clamp(.45rem, 1.4vh, .9rem) 0;
-  align-content: center;
+  display: block;
+  --winner-gap: clamp(.45rem, 1.4vh, .9rem);
+  --side-card-width: min(17vw, 16rem);
+  --side-card-height: calc((100% - 2 * var(--winner-gap)) / 3);
   height: clamp(12rem, 49vh, 28rem);
   margin-block: auto;
 }
 
 .winner-reveal:not(.winner-reveal--center) .winner-card {
-  grid-column: 1;
+  position: absolute;
+  top: calc(var(--winner-row) * (var(--side-card-height) + var(--winner-gap)));
+  left: 0;
+  width: var(--side-card-width);
+  height: var(--side-card-height);
   min-width: 0;
+  transition: top 600ms ease, left 600ms ease, translate 600ms ease,
+    width 600ms ease, height 600ms ease;
 }
 
-.winner-reveal--sides .winner-grid .winner-card:nth-child(n + 4) {
-  grid-column: 3;
+.winner-reveal--sides .winner-grid .winner-card:nth-child(n + 4):not(.winner-card--spotlight) {
+  left: calc(100% - var(--side-card-width));
 }
 
 .winner-reveal:not(.winner-reveal--center) .winner-name {
@@ -136,11 +142,10 @@ const { t } = useI18n()
 @media (max-width: 650px) and (orientation: portrait) {
   .winner-reveal:not(.winner-reveal--center) .winner-grid {
     inset: auto .75rem 8rem;
-    grid-template-columns: minmax(0, 1fr) .5rem minmax(0, 1fr);
-    height: auto;
+    --side-card-width: calc(50% - .25rem);
+    --winner-gap: .25rem;
+    height: 6.5rem;
     min-height: 0;
-    grid-template-rows: repeat(3, 2rem);
-    gap: .25rem 0;
   }
 
   .winner-reveal:not(.winner-reveal--center) .winner-progress {
@@ -173,21 +178,26 @@ const { t } = useI18n()
 }
 
 .winner-reveal:not(.winner-reveal--center) .winner-card--spotlight {
-  position: fixed;
   top: 50%;
   left: 50%;
   z-index: 1;
   translate: -50% -50%;
   width: min(15rem, calc(100vw - 2rem));
-  min-height: clamp(7rem, 20vw, 12rem);
+  height: clamp(7rem, 20vw, 12rem);
+}
+
+.winner-reveal--sides .winner-grid .winner-card--spotlight {
+  left: 50%;
+}
+
+@media (max-width: 650px) and (orientation: portrait) {
+  .winner-reveal:not(.winner-reveal--center) .winner-card--spotlight {
+    top: calc(50% - 16dvh);
+  }
 }
 
 .winner-reveal:not(.winner-reveal--center) .winner-card--spotlight .winner-name {
   font-size: clamp(1.2rem, 4vw, 2.4rem);
-}
-
-.winner-move {
-  transition: transform 600ms cubic-bezier(.22, .61, .36, 1);
 }
 
 @keyframes reveal-backdrop {
@@ -201,6 +211,6 @@ const { t } = useI18n()
 
 @media (prefers-reduced-motion: reduce) {
   .winner-reveal::before, .winner-card { animation: none; }
-  .winner-move { transition: none; }
+  .winner-reveal:not(.winner-reveal--center) .winner-card { transition: none; }
 }
 </style>
