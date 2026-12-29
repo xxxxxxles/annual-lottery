@@ -6,6 +6,7 @@ defineProps<{
     winners: IPersonConfig[]
     columns: number
     layout: 'center' | 'left' | 'sides'
+    showLatestInCenter: boolean
     revealed: number
     total: number
     cardColor: string
@@ -20,12 +21,17 @@ const { t } = useI18n()
       <p class="winner-progress" role="status">
         {{ t('viewTitle.revealProgress', { revealed, total }) }}
       </p>
-      <div class="winner-grid">
-        <div v-for="winner in winners" :key="winner.id" class="winner-card">
+      <TransitionGroup tag="div" name="winner" class="winner-grid">
+        <div
+          v-for="(winner, index) in winners"
+          :key="winner.id"
+          class="winner-card"
+          :class="{ 'winner-card--spotlight': layout !== 'center' && showLatestInCenter && index === winners.length - 1 }"
+        >
           <span class="winner-name">{{ winner.name }}</span>
           <span v-if="winner.department" class="winner-department">{{ winner.department }}</span>
         </div>
-      </div>
+      </TransitionGroup>
     </div>
   </section>
 </template>
@@ -82,7 +88,7 @@ const { t } = useI18n()
   background: linear-gradient(145deg, #fff1cb18, #17051048), var(--winner-color);
   box-shadow: inset 0 0 0 4px #edc77535, 0 1rem 2.5rem #0007;
   text-align: center;
-  animation: winner-arrival 850ms cubic-bezier(.22, .61, .36, 1) both;
+  animation: winner-arrival 850ms cubic-bezier(.22, .61, .36, 1) backwards;
 }
 
 .winner-reveal:not(.winner-reveal--center)::before {
@@ -166,6 +172,24 @@ const { t } = useI18n()
   color: #fff2d3;
 }
 
+.winner-reveal:not(.winner-reveal--center) .winner-card--spotlight {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  z-index: 1;
+  translate: -50% -50%;
+  width: min(15rem, calc(100vw - 2rem));
+  min-height: clamp(7rem, 20vw, 12rem);
+}
+
+.winner-reveal:not(.winner-reveal--center) .winner-card--spotlight .winner-name {
+  font-size: clamp(1.2rem, 4vw, 2.4rem);
+}
+
+.winner-move {
+  transition: transform 600ms cubic-bezier(.22, .61, .36, 1);
+}
+
 @keyframes reveal-backdrop {
   from { opacity: 0; }
 }
@@ -177,5 +201,6 @@ const { t } = useI18n()
 
 @media (prefers-reduced-motion: reduce) {
   .winner-reveal::before, .winner-card { animation: none; }
+  .winner-move { transition: none; }
 }
 </style>

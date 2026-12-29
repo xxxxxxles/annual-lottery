@@ -68,6 +68,8 @@ export function useViewModel() {
     const tableData = ref<any[]>([])
     const luckyTargets = ref<IPersonConfig[]>([])
     const revealedCount = ref(0)
+    const parkedWinnerCount = ref(0)
+    const showLatestInCenter = computed(() => revealedCount.value > parkedWinnerCount.value)
     const totalWinners = ref(0)
     let revealTimer: ReturnType<typeof setTimeout> | undefined
     const winnerLayout = computed(() => {
@@ -470,6 +472,7 @@ export function useViewModel() {
             return
         }
         totalWinners.value = Math.min(currentPrize.value.count - currentPrize.value.isUsedCount, eligible.length)
+        parkedWinnerCount.value = revealedCount.value
         const seconds = Math.max(0, Math.floor(Number(definiteTime.value ?? 5)))
         if (Number.isFinite(seconds) && seconds > 0) {
             const deadline = performance.now() + seconds * 1000
@@ -555,6 +558,7 @@ export function useViewModel() {
     function clearReveal() {
         clearTimeout(revealTimer)
         revealedCount.value = 0
+        parkedWinnerCount.value = 0
         totalWinners.value = 0
         luckyTargets.value = []
     }
@@ -839,6 +843,7 @@ export function useViewModel() {
         stopLottery,
         countdown,
         revealedCount,
+        showLatestInCenter,
         visibleWinners,
         winnerGroupSize,
         winnerLayout,
