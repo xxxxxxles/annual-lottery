@@ -142,7 +142,7 @@ export const defaultMusicList = [
 export function createDefaultPrizes(): IPrizeConfig[] {
     return [
         { id: '001', name: '三等奖', desc: '红包', count: 6, sort: 1, image: redEnvelopeImage },
-        { id: '002', name: '二等奖', desc: 'Samsonite 行李箱', count: 3, sort: 2, image: samsoniteLuggageImage },
+        { id: '002', name: '二等奖', desc: 'Samsonite 行李箱', count: 1, sort: 2, image: samsoniteLuggageImage },
         { id: '003', name: '一等奖', desc: 'MacBook Neo', count: 1, sort: 3, image: macbookNeoImage },
     ].map(({ image, ...prize }) => ({
         ...prize,

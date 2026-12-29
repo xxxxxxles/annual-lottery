@@ -215,10 +215,6 @@ export function migrateLegacyDefaultPrizes() {
                     prize.picture = preset.picture
                     changed = true
                 }
-                if (preset?.id === '002' && prize.count === 1 && !prize.isUsed && prize.isUsedCount === 0) {
-                    prize.count = preset.count
-                    changed = true
-                }
                 if (preset && (!prize.picture?.url || prize.picture.id === preset.picture.id) && prize.picture?.url !== preset.picture.url) {
                     prize.picture = preset.picture
                     changed = true
