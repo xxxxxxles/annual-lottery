@@ -27,20 +27,22 @@ const { t } = useI18n()
       class="countdown-pulse"
       aria-hidden="true"
     />
-    <div class="draw-countdown" :class="{ 'draw-countdown--final': countdown.remaining <= 2 }">
-      <span class="countdown-label">{{ t('viewTitle.drawCountdown') }}</span>
-      <div class="countdown-lights" aria-hidden="true">
-        <span
-          v-for="light in 5"
-          :key="light"
-          :class="{ 'countdown-light--lit': light <= Math.ceil(5 * countdown.remaining / countdown.total) }"
-        />
-      </div>
-      <output class="countdown-clock" role="timer" :aria-label="t('viewTitle.drawCountdown')">
-        <span :key="countdown.remaining" class="countdown-number">{{ countdown.remaining }}</span>
-      </output>
-    </div>
   </template>
+  <Transition name="countdown-fade">
+      <div v-if="countdown" class="draw-countdown" :class="{ 'draw-countdown--final': countdown.remaining <= 2 }">
+        <span class="countdown-label">{{ t('viewTitle.drawCountdown') }}</span>
+        <div class="countdown-lights" aria-hidden="true">
+          <span
+            v-for="light in 5"
+            :key="light"
+            :class="{ 'countdown-light--lit': light <= Math.ceil(5 * countdown.remaining / countdown.total) }"
+          />
+        </div>
+        <output class="countdown-clock" role="timer" :aria-label="t('viewTitle.drawCountdown')">
+          <span :key="countdown.remaining" class="countdown-number">{{ countdown.remaining }}</span>
+        </output>
+      </div>
+  </Transition>
   <div class="stage-controls">
     <button
       v-if="countdown === null && tableData.length > 0 && (currentStatus === LotteryStatus.init || currentStatus === LotteryStatus.ready)"
@@ -203,9 +205,18 @@ const { t } = useI18n()
   24% { opacity: .72; }
 }
 
+.countdown-fade-leave-active {
+  transition: opacity 260ms ease-out, filter 260ms ease-out;
+}
+
+.countdown-fade-leave-to {
+  opacity: 0;
+  filter: blur(4px);
+}
+
 @media (prefers-reduced-motion: reduce) {
   .countdown-number, .countdown-pulse { animation: none; }
   .countdown-pulse { opacity: .3; }
-  .countdown-lights span { transition: none; }
+  .countdown-lights span, .countdown-fade-leave-active { transition: none; }
 }
 </style>

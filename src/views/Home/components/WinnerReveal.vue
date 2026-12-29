@@ -36,8 +36,16 @@ const { t } = useI18n()
   z-index: 20;
   display: grid;
   place-items: center;
-  background: radial-gradient(ellipse at center, #070e1738, #070e17a8);
   pointer-events: none;
+}
+
+.winner-reveal::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: radial-gradient(ellipse at center, #070e1738, #070e17a8);
+  animation: reveal-backdrop 520ms ease-out both;
 }
 
 .winner-stage {
@@ -73,7 +81,7 @@ const { t } = useI18n()
   background: linear-gradient(145deg, #fff1cb18, #17051048), var(--winner-color);
   box-shadow: inset 0 0 0 4px #edc77535, 0 1rem 2.5rem #0007;
   text-align: center;
-  animation: winner-arrival 600ms cubic-bezier(.15, .8, .25, 1) both;
+  animation: winner-arrival 850ms cubic-bezier(.22, .61, .36, 1) both;
 }
 
 .winner-name, .winner-department {
@@ -91,12 +99,16 @@ const { t } = useI18n()
   color: #fff2d3;
 }
 
+@keyframes reveal-backdrop {
+  from { opacity: 0; }
+}
+
 @keyframes winner-arrival {
-  from { opacity: 0; transform: translateY(1rem) scale(.9); filter: blur(5px); }
+  from { opacity: 0; transform: translateY(.9rem) scale(.96); filter: blur(6px); }
   to { opacity: 1; transform: none; filter: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .winner-card { animation: none; }
+  .winner-reveal::before, .winner-card { animation: none; }
 }
 </style>

@@ -515,19 +515,29 @@ export function useViewModel() {
         currentStatus.value = LotteryStatus.revealing
         stopLotteryMusic()
         playEndSound()
-        rollBall(0, 1)
-        controls.value.reset()
+        TWEEN.removeAll()
+        const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+        if (!reducedMotion) {
+            const rotation = scene.value.rotation
+            new TWEEN.Tween(rotation)
+                .to({ y: rotation.y + Math.PI }, 620)
+                .easing(TWEEN.Easing.Quadratic.Out)
+                .onUpdate(render)
+                .start()
+        }
 
-        revealedCount.value++
-        playWinMusic()
         revealTimer = setTimeout(() => {
-            const finished = revealedCount.value >= totalWinners.value
-            if (finished) {
-                confettiFire(0, CONFETTI_FIRE_MAX_COUNT)
-            }
-            canOperate.value = true
-            currentStatus.value = finished ? LotteryStatus.end : LotteryStatus.ready
-        }, 650)
+            revealedCount.value++
+            playWinMusic()
+            revealTimer = setTimeout(() => {
+                const finished = revealedCount.value >= totalWinners.value
+                if (finished && !reducedMotion) {
+                    confettiFire(0, CONFETTI_FIRE_MAX_COUNT)
+                }
+                canOperate.value = true
+                currentStatus.value = finished ? LotteryStatus.end : LotteryStatus.ready
+            }, reducedMotion ? 0 : 900)
+        }, reducedMotion ? 0 : 320)
     }
 
     function clearReveal() {
