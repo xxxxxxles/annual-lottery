@@ -30,7 +30,7 @@ const { getTopTitle: topTitle, getTextColor: textColor, getTextSize: textSize, g
   />
   <div id="container" ref="containerRef" class="3dContainer" :style="{ color: textColor }">
     <WinnerReveal
-      v-if="revealedCount"
+      v-if="visibleWinners.length"
       :winners="visibleWinners"
       :columns="winnerGroupSize"
       :revealed="revealedCount"
